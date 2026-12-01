@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le calendrier de Lydie</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #fff5fa, #efb4d0, #d77ba8);
+    font-family: Georgia, serif;
+    color: #96385f;
+    text-align: center;
+}
+
+h1 {
+    font-size: 36px;
+    margin: 15px 0;
+}
+
+.subtitle {
+    font-style: italic;
+    font-size: 18px;
+}
+
+.calendrier {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 650px;
+    margin: 25px auto;
+}
+
+.case {
+    aspect-ratio: 1;
+    border: 2px solid #d4af77;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #ffe2ef, #e99abc);
+    color: #96385f;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 5px 12px #a84c7433;
+    transition: transform 0.2s;
+}
+
+.case:nth-child(3n) {
+    background: linear-gradient(145deg, #d96b9f, #ad4178);
+    color: white;
+}
+
+.case:nth-child(5n) {
+    background: linear-gradient(145deg, #fff8f1, #e9c99c);
+    color: #96385f;
+}
+
+.case:hover {
+    transform: scale(1.05);
+}
+
+.numero {
+    display: block;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.emoji {
+    display: block;
+    font-size: 28px;
+}
+
+.statut {
+    display: block;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.ouverte {
+    background: #fff5fa !important;
+    color: #96385f !important;
+}
+
+.aujourdhui {
+    animation: briller 2s infinite;
+}
+
+@keyframes briller {
+    50% {
+        box-shadow: 0 0 25px white;
+    }
+}
+
+#fenetre {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #4a193c99;
+    padding: 15px;
+    align-items: center;
+    justify-content: center;
+}
+
+.surprise {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff5fa;
+    border: 2px solid #d4af77;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 10px 40px #0004;
+    animation: apparition 0.3s ease;
+}
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#icone {
+    font-size: 55px;
+}
+
+#message, #reponse {
+    white-space: pre-line;
+    line-height: 1.6;
+    font-size: 17px;
+}
+
+.bouton {
+    background: #b94d83;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 22px;
+    margin: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.bouton:hover {
+    background: #96385f;
+}
+
+.progression {
+    max-width: 400px;
+    height: 8px;
+    background: #ffffff77;
+    border-radius: 10px;
+    margin: 15px auto;
+    overflow: hidden;
+}
+
+#barre {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #b94d83, #d4af77);
+    transition: width 0.3s;
+}
+
+.flocon {
+    position: fixed;
+    top: -30px;
+    color: white;
+    pointer-events: none;
+    animation: tomber linear infinite;
+    opacity: 0.8;
+}
+
+@keyframes tomber {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+footer {
+    margin: 25px 0;
+    font-style: italic;
+}
+
+.test {
+    font-size: 13px;
+    margin-top: 30px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .calendrier {
+        gap: 7px;
+    }
+
+    .numero {
+        font-size: 24px;
+    }
+
+    .emoji {
+        font-size: 22px;
+    }
+
+    .statut {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div style="font-size:55px">🎀 🎄 🎀</div>
+
+<h1>Le Noël enchanté de Lydie</h1>
+
+<p class="subtitle">
+    24 jours de surprises préparées avec amour par Maman
+</p>
+
+<p>Du 1er au 24 décembre 2026</p>
+
+<p id="compteur">0 / 24 surprises découvertes</p>
+
+<div class="progression">
+    <div id="barre"></div>
+</div>
+
+<div id="calendrier" class="calendrier"></div>
+
+<div id="fenetre">
+    <div class="surprise">
+
+        <div id="icone"></div>
+
+        <h2 id="titre"></h2>
+
+        <p id="message"></p>
+
+        <button id="boutonReponse"
+                class="bouton"
+                onclick="voirReponse()">
+            Découvrir la réponse
+        </button>
+
+        <p id="reponse"></p>
+
+        <button class="bouton" onclick="fermerCase()">
+            Refermer 💗
+        </button>
+
+    </div>
+</div>
+
+<footer>
+    ✨ Une petite pensée de Maman chaque jour ✨
+    <p>Avec tout mon amour, Maman ❤️</p>
+</footer>
+
+<div class="test">
+    <label>
+        <input type="checkbox"
+               id="modeTest"
+               onchange="afficherCalendrier()">
+        Mode test : ouvrir toutes les cases
+    </label>
+</div>
+
+<script>
+
+const surprises = [
+
+{
+    emoji: "🍪",
+    titre: "Cookies aux pépites de chocolat",
+    message: `Ingrédients :
+• 150 g de farine
+• 85 g de beurre mou
+• 85 g de sucre
+• 1 œuf
+• 100 g de pépites de chocolat
+• 1 cuillère à café de levure
+
+Préparation :
+1. Mélange le beurre et le sucre.
+2. Ajoute l'œuf, la farine et la levure.
+3. Incorpore les pépites.
+4. Forme des petites boules sur une plaque.
+5. Enfourne 10 à 12 minutes à 180 °C.
+
+Régale-toi ma chérie !
+Bisous, Maman ❤️`
+},
+
+{
+    emoji: "💌",
+    titre: "Un petit mot de Maman",
+    message: `Ma petite Lydie,
+
+Peu importe ton âge, tu resteras toujours ma petite fille.
+
+Je suis tellement heureuse de t'avoir dans ma vie.
+
+Je t'aime plus que les mots ne peuvent le dire.
+
+Maman ❤️`
+},
+
+{
+    emoji: "🧩",
+    titre: "La devinette du jour",
+    message: "Qu'est-ce qui a des dents mais ne mord jamais ?",
+    reponse: "Un peigne !"
+},
+
+{
+    emoji: "😂",
+    titre: "La blague du jour",
+    message: "Que dit un escargot quand il croise une limace ?",
+    reponse: "Oh, un naturiste !"
+},
+
+{
+    emoji: "🥞",
+    titre: "Pancakes moelleux",
+    message: `Ingrédients :
+• 200 g de farine
+• 2 œufs
+• 250 ml de lait
+• 30 g de sucre
+• 1 sachet de levure chimique
+• 30 g de beurre fondu
+
+Préparation :
+1. Mélange la farine, le sucre et la levure.
+2. Ajoute les œufs et le lait progressivement.
+3. Incorpore le beurre fondu.
+4. Verse une petite louche dans une poêle chaude.
+5. Retourne lorsque des bulles apparaissent et termine la cuisson.
+
+À déguster avec du chocolat ou du sirop d'érable.
+
+Bon appétit ma chérie !`
+},
+
+{
+    emoji: "💗",
+    titre: "Pour ma fille adorée",
+    message: `Si je pouvais t'offrir une seule chose dans la vie, ce serait la possibilité de te voir à travers mes yeux.
+
+Tu comprendrais alors combien tu es précieuse pour moi.
+
+Je t'aime.
+
+Maman ❤️`
+},
+
+{
+    emoji: "🔍",
+    titre: "Attention au piège !",
+    message: "Combien de mois de l'année ont 28 jours ?",
+    reponse: "Les 12 mois !"
+},
+
+{
+    emoji: "🤣",
+    titre: "Une blague de Noël",
+    message: "Que dit un sapin qui arrive en retard ?",
+    reponse: "Je vais encore me faire enguirlander !"
+},
+
+{
+    emoji: "🍫",
+    titre: "Fondant au chocolat",
+    message: `Ingrédients :
+• 200 g de chocolat noir
+• 100 g de beurre
+• 3 œufs
+• 100 g de sucre
+• 50 g de farine
+
+Préparation :
+1. Fais fondre le chocolat et le beurre.
+2. Fouette les œufs avec le sucre.
+3. Ajoute le chocolat fondu.
+4. Incorpore la farine.
+5. Verse dans un moule beurré de 20 cm.
+6. Enfourne 15 à 20 minutes à 180 °C.
+
+Laisse tiédir avant de déguster.
+
+Gros bisous chocolatés de Maman !`
+},
+
+{
+    emoji: "🌸",
+    titre: "N'oublie jamais",
+    message: `Ma Lydie,
+
+Ne doute jamais de ta valeur.
+
+Tu es unique, et tu n'as pas besoin de changer pour plaire aux autres.
+
+Reste toi-même et poursuis tes rêves.
+
+Maman qui t'aime ❤️`
+},
+
+{
+    emoji: "🧠",
+    titre: "Une énigme amusante",
+    message: "Plus on m'enlève de matière, plus je deviens grand. Qui suis-je ?",
+    reponse: "Un trou !"
+},
+
+{
+    emoji: "😂",
+    titre: "La petite blague",
+    message: "Pourquoi les plongeurs plongent-ils toujours en arrière ?",
+    reponse: "Parce que sinon ils tombent dans le bateau !"
+},
+
+{
+    emoji: "🍕",
+    titre: "Mini-pizzas maison",
+    message: `Ingrédients :
+• 1 pâte à pizza
+• 150 g de sauce tomate
+• 150 g de mozzarella
+• 2 tranches de jambon
+• Origan
+
+Préparation :
+1. Préchauffe le four à 200 °C.
+2. Découpe des petits cercles dans la pâte.
+3. Étale la sauce tomate.
+4. Ajoute le jambon et la mozzarella.
+5. Saupoudre d'origan.
+6. Enfourne 12 à 15 minutes.
+
+Une petite recette pour une soirée gourmande.
+
+Bisous de Maman !`
+},
+
+{
+    emoji: "💝",
+    titre: "Un câlin à distance",
+    message: `Aujourd'hui, je t'envoie un énorme câlin.
+
+Même lorsque nous ne sommes pas ensemble, je pense à toi.
+
+Tu auras toujours une place immense dans mon cœur.
+
+Maman ❤️`
+},
+
+{
+    emoji: "🧩",
+    titre: "La devinette mystérieuse",
+    message: "Qu'est-ce qui t'appartient mais que les autres utilisent plus souvent que toi ?",
+    reponse: "Ton prénom !"
+},
+
+{
+    emoji: "🤭",
+    titre: "Un petit fou rire",
+    message: "Que fait une fraise sur un cheval ?",
+    reponse: "Tagada, tagada !"
+},
+
+{
+    emoji: "🧁",
+    titre: "Muffins au cœur Nutella",
+    message: `Ingrédients :
+• 200 g de farine
+• 100 g de sucre
+• 2 œufs
+• 100 ml de lait
+• 80 g de beurre fondu
+• 1 sachet de levure chimique
+• 8 cuillères à café de Nutella
+
+Préparation :
+1. Mélange les œufs et le sucre.
+2. Ajoute le lait et le beurre.
+3. Incorpore la farine et la levure.
+4. Remplis à moitié 8 moules à muffins.
+5. Dépose une cuillère de Nutella dans chacun.
+6. Recouvre de pâte.
+7. Enfourne 18 à 20 minutes à 180 °C.
+
+Attention, c'est trop bon !
+
+Maman ❤️`
+},
+
+{
+    emoji: "💕",
+    titre: "Ma plus belle fierté",
+    message: `Te voir grandir est l'une des plus belles aventures de ma vie.
+
+Je suis fière de la personne que tu es devenue.
+
+Continue d'avancer, de rire, d'aimer et de profiter de la vie.
+
+Je serai toujours là pour toi.
+
+Maman ❤️`
+},
+
+{
+    emoji: "🔍",
+    titre: "Une devinette de Noël",
+    message: "J'ai un nez orange, des boutons et parfois une écharpe, mais je ne ressens jamais le froid. Qui suis-je ?",
+    reponse: "Un bonhomme de neige !"
+},
+
+{
+    emoji: "🤣",
+    titre: "La blague surprise",
+    message: "Pourquoi les poissons n'aiment-ils pas jouer au tennis ?",
+    reponse: "Parce qu'ils ont peur du filet !"
+},
+
+{
+    emoji: "🍩",
+    titre: "Beignets maison",
+    message: `Ingrédients :
+• 250 g de farine
+• 1 œuf
+• 100 ml de lait tiède
+• 30 g de sucre
+• 30 g de beurre mou
+• 5 g de levure boulangère sèche
+• 1 pincée de sel
+• Huile de friture
+• Sucre pour l'enrobage
+
+Préparation :
+1. Mélange la levure avec le lait tiède.
+2. Ajoute la farine, le sucre, l'œuf et le sel.
+3. Incorpore le beurre et pétris 10 minutes.
+4. Laisse lever environ 1 h 30.
+5. Forme des petits beignets et laisse lever 30 minutes.
+6. Fais-les frire à 170 °C, environ 2 minutes par côté.
+7. Égoutte-les et roule-les dans le sucre.
+
+Surveille bien l'huile chaude.
+
+Régale-toi ma chérie !`
+},
+
+{
+    emoji: "🧩",
+    titre: "La dernière énigme",
+    message: "Je suis toujours devant toi, mais tu ne peux jamais me voir. Qui suis-je ?",
+    reponse: "L'avenir !"
+},
+
+{
+    emoji: "😂",
+    titre: "La dernière blague de Noël",
+    message: "Quel est le comble pour un bonhomme de neige ?",
+    reponse: "Avoir un coup de chaud !"
+},
+
+{
+    emoji: "❤️",
+    titre: "Joyeux Noël ma Lydie",
+    message: `Ma fille adorée,
+
+J'espère que ces 24 petites surprises t'ont fait sourire et t'ont apporté un peu de bonheur.
+
+Sache que le plus beau cadeau que la vie m'ait offert, c'est de devenir ta maman.
+
+Je te souhaite une vie remplie d'amour, de bonheur, de rires et de merveilleux souvenirs.
+
+N'oublie jamais que tu pourras toujours compter sur moi.
+
+Joyeux Noël ma chérie.
+
+Je t'aime infiniment.
+
+Ta maman qui t'aime très fort. ❤️`
+}
+
+];
+
+const ordre = [
+    12, 3, 19, 7,
+    1, 16, 22, 10,
+    5, 14, 8, 21,
+    17, 4, 23, 11,
+    2, 20, 6, 15,
+    9, 13, 18, 24
+];
+
+const decorations = [
+    "🎀", "💗", "⭐", "🎁",
+    "❄️", "🌸", "🎄", "🧸"
+];
+
+let ouvertes = [];
+
+try {
+    const sauvegarde = JSON.parse(
+        localStorage.getItem("aventLydieMaman2026") || "[]"
+    );
+
+    if (Array.isArray(sauvegarde)) {
+        ouvertes = [...new Set(sauvegarde.filter(
+            n => Number.isInteger(n) && n >= 1 && n <= 24
+        ))];
+    }
+} catch (erreur) {
+    ouvertes = [];
+}
+
+let surpriseActuelle = null;
+
+function jourDisponible() {
+    const maintenant = new Date();
+    const debut = new Date(2026, 11, 1);
+    const fin = new Date(2026, 11, 24);
+
+    if (maintenant < debut) return 0;
+    if (maintenant >= fin) return 24;
+
+    return maintenant.getDate();
+}
+
+function modeTest() {
+    return document.getElementById("modeTest").checked;
+}
+
+function afficherCalendrier() {
+
+    const calendrier = document.getElementById("calendrier");
+
+    calendrier.innerHTML = "";
+
+    const jour = jourDisponible();
+
+    ordre.forEach((numero, index) => {
+
+        const bouton = document.createElement("button");
+
+        bouton.type = "button";
+        bouton.className = "case";
+
+        const estOuverte = ouvertes.includes(numero);
+
+        if (estOuverte) {
+            bouton.classList.add("ouverte");
+        }
+
+        if (numero === jour && !estOuverte) {
+            bouton.classList.add("aujourdhui");
+        }
+
+        const emoji = estOuverte
+            ? surprises[numero - 1].emoji
+            : decorations[index % decorations.length];
+
+        const statut = estOuverte
+            ? "✓ Ouverte"
+            : numero <= jour || modeTest()
+                ? "Ouvre-moi !"
+                : "🔒";
+
+        bouton.innerHTML = `
+            <span class="emoji">${emoji}</span>
+            <span class="numero">${numero}</span>
+            <span class="statut">${statut}</span>
+        `;
+
+        bouton.addEventListener("click", function() {
+            ouvrirCase(numero);
+        });
+
+        calendrier.appendChild(bouton);
+    });
+
+    document.getElementById("compteur").textContent =
+        ouvertes.length + " / 24 surprises découvertes";
+
+    document.getElementById("barre").style.width =
+        (ouvertes.length / 24 * 100) + "%";
+}
+
+function ouvrirCase(numero) {
+
+    const disponible =
+        numero <= jourDisponible() || modeTest();
+
+    document.getElementById("reponse").textContent = "";
+    document.getElementById("boutonReponse").style.display = "none";
+
+    surpriseActuelle = null;
+
+    if (!disponible) {
+
+        document.getElementById("icone").textContent = "🔒";
+
+        document.getElementById("titre").textContent =
+            "Encore un peu de patience !";
+
+        document.getElementById("message").textContent =
+            "Ma petite Lydie, cette surprise t'attend le "
+            + numero + " décembre. Bisous de Maman ❤️";
+
+    } else {
+
+        surpriseActuelle = surprises[numero - 1];
+
+        document.getElementById("icone").textContent =
+            surpriseActuelle.emoji;
+
+        document.getElementById("titre").textContent =
+            surpriseActuelle.titre;
+
+        document.getElementById("message").textContent =
+            surpriseActuelle.message;
+
+        if (surpriseActuelle.reponse) {
+            document.getElementById("boutonReponse").style.display =
+                "inline-block";
+        }
+
+        // Le mode test ne modifie pas la progression.
+        if (!modeTest() && !ouvertes.includes(numero)) {
+
+            ouvertes.push(numero);
+
+            try {
+                localStorage.setItem(
+                    "aventLydieMaman2026",
+                    JSON.stringify(ouvertes)
+                );
+            } catch (erreur) {
+                // Le calendrier reste utilisable.
+            }
+        }
+
+        afficherCalendrier();
+    }
+
+    document.getElementById("fenetre").style.display = "flex";
+}
+
+function voirReponse() {
+
+    if (surpriseActuelle && surpriseActuelle.reponse) {
+
+        document.getElementById("reponse").textContent =
+            surpriseActuelle.reponse;
+
+        document.getElementById("boutonReponse").style.display =
+            "none";
+    }
+}
+
+function fermerCase() {
+    document.getElementById("fenetre").style.display = "none";
+}
+
+document.getElementById("fenetre").addEventListener(
+    "click",
+    function(e) {
+        if (e.target === this) {
+            fermerCase();
+        }
+    }
+);
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        fermerCase();
+    }
+});
+
+// Flocons de neige animés.
+
+for (let i = 0; i < 30; i++) {
+
+    const flocon = document.createElement("div");
+
+    flocon.className = "flocon";
+    flocon.textContent = "❄";
+
+    flocon.style.left = Math.random() * 100 + "vw";
+
+    flocon.style.fontSize =
+        (10 + Math.random() * 18) + "px";
+
+    flocon.style.animationDuration =
+        (6 + Math.random() * 10) + "s";
+
+    flocon.style.animationDelay =
+        (-Math.random() * 15) + "s";
+
+    document.body.appendChild(flocon);
+}
+
+afficherCalendrier();
+
+setInterval(afficherCalendrier, 60000);
+
+</script>
+
+</body>
+</html>
